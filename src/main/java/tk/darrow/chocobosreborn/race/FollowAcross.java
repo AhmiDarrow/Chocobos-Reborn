@@ -15,6 +15,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import org.jetbrains.annotations.Nullable;
@@ -170,7 +171,6 @@ public final class FollowAcross {
 		double x = owner.getX() + Math.sin(yaw) * distance;
 		double z = owner.getZ() - Math.cos(yaw) * distance;
 		BlockPos base = BlockPos.containing(x, owner.getY(), z);
-		int tall = Math.max(1, Mth.ceil(bird.getBbHeight()));
 		BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
 		for (int r = 0; r <= 3; r++) {
 			for (int dx = -r; dx <= r; dx++) {
@@ -180,7 +180,7 @@ public final class FollowAcross {
 					}
 					for (int dy = 3; dy >= -6; dy--) {
 						cursor.set(base.getX() + dx, base.getY() + dy, base.getZ() + dz);
-						if (standable(level, cursor, tall, bird.fireImmune())) {
+						if (standable(level, cursor, bird)) {
 							return new Vec3(cursor.getX() + 0.5D, cursor.getY(), cursor.getZ() + 0.5D);
 						}
 					}
@@ -190,15 +190,15 @@ public final class FollowAcross {
 		// the owner is high above any floor: the first safe ground below, if the drop is not into the void
 		for (int y = base.getY() - 7; y > level.getMinBuildHeight(); y--) {
 			cursor.set(base.getX(), y, base.getZ());
-			if (standable(level, cursor, tall, bird.fireImmune())) {
+			if (standable(level, cursor, bird)) {
 				return new Vec3(cursor.getX() + 0.5D, cursor.getY(), cursor.getZ() + 0.5D);
 			}
 		}
 		return null;
 	}
 
-	/** Sturdy ground, room for the bird's height, and nothing that burns or traps it (lava, fire, powder snow). */
-	static boolean standable(ServerLevel level, BlockPos feet, int tall, boolean fireImmune) {
+	/** Require sturdy ground and enough room for the bird's full body. */
+	private static boolean standable(ServerLevel level, BlockPos feet, ChocoboEntity bird) {
 		if (!level.getWorldBorder().isWithinBounds(feet) || !level.isInWorldBounds(feet)) {
 			return false;
 		}
@@ -207,13 +207,21 @@ public final class FollowAcross {
 		if (!floor.isFaceSturdy(level, ground, Direction.UP)) {
 			return false;
 		}
+		boolean fireImmune = bird.fireImmune();
 		if (!fireImmune && floor.is(net.minecraft.world.level.block.Blocks.MAGMA_BLOCK)) {
 			return false;
 		}
-		for (int i = 0; i < tall; i++) {
-			BlockPos at = feet.above(i);
-			BlockState st = level.getBlockState(at);
-			if (!st.getCollisionShape(level, at).isEmpty() || hazard(st, fireImmune)) {
+		AABB box = bird.getBoundingBox().move(feet.getX() + 0.5D - bird.getX(),
+				feet.getY() - bird.getY(), feet.getZ() + 0.5D - bird.getZ());
+		BlockPos min = BlockPos.containing(box.minX, box.minY, box.minZ);
+		BlockPos max = new BlockPos(Mth.ceil(box.maxX) - 1, Mth.ceil(box.maxY) - 1, Mth.ceil(box.maxZ) - 1);
+		if (!level.isInWorldBounds(min) || !level.isInWorldBounds(max)
+				|| !level.getWorldBorder().isWithinBounds(min) || !level.getWorldBorder().isWithinBounds(max)
+				|| level.getBlockCollisions(bird, box).iterator().hasNext()) {
+			return false;
+		}
+		for (BlockPos at : BlockPos.betweenClosed(min, max)) {
+			if (hazard(level.getBlockState(at), fireImmune)) {
 				return false;
 			}
 		}

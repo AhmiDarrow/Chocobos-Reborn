@@ -6,6 +6,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -34,20 +35,21 @@ public final class RemoteRaceFrames implements ChocoboEntity.RemoteDisplay {
 	/** A bird with no frame for a second has left the race (or the view): vanilla's packets take it back. */
 	private static final int STALE_TICKS = 20;
 
-	private record Arrival(RaceMovePayloads.Frame frame, long nanos) {}
+	private record Arrival(RaceMovePayloads.Frames batch, long nanos) {}
 
 	private final ConcurrentLinkedQueue<Arrival> incoming = new ConcurrentLinkedQueue<>();
 	private final Map<Integer, FrameBuffer> buffers = new HashMap<>();
 	private final Map<Integer, Integer> lastFrame = new HashMap<>();
 	private final PlayoutClock clock = new PlayoutClock();
+	private ClientLevel level;
 	private int clientTick;
 	private double shownTick = Double.NaN;
 
 	private RemoteRaceFrames() {}
 
 	/** Network thread. */
-	public void receive(RaceMovePayloads.Frame frame, long arrivedNanos) {
-		incoming.add(new Arrival(frame, arrivedNanos));
+	public void receive(RaceMovePayloads.Frames batch, long arrivedNanos) {
+		incoming.add(new Arrival(batch, arrivedNanos));
 		// Frames come every server tick; a long silence mid-race shows as the field freezing, then catching up.
 		// Logged so a rough race on a real server can be read back from the client log (full-pack harness,
 		// 2026-10-03: the whole connection went quiet for 0.5-3.4 s at a time, the server still ticking).
@@ -55,10 +57,10 @@ public final class RemoteRaceFrames implements ChocoboEntity.RemoteDisplay {
 		lastArrivalNanos = arrivedNanos;
 		int gapMs = (int) ((arrivedNanos - last) / 1_000_000L);
 		// queued frames still arrive in order: after a stall the next one is the next tick's (between races the tick jumps)
-		if (last != 0L && gapMs > STALL_LOG_MS && frame.tick() <= lastFrameTick + 3) {
-			tk.darrow.chocobosreborn.ChocobosReborn.LOGGER.warn("Race frames stalled {} ms (server ticks {} -> {})", gapMs, lastFrameTick, frame.tick());
+		if (last != 0L && gapMs > STALL_LOG_MS && batch.tick() <= lastFrameTick + 3) {
+			tk.darrow.chocobosreborn.ChocobosReborn.LOGGER.warn("Race frames stalled {} ms (server ticks {} -> {})", gapMs, lastFrameTick, batch.tick());
 		}
-		lastFrameTick = Math.max(lastFrameTick, frame.tick());
+		lastFrameTick = Math.max(lastFrameTick, batch.tick());
 	}
 
 	/** Gap between frame arrivals worth a log line: five ticks. */
@@ -68,17 +70,23 @@ public final class RemoteRaceFrames implements ChocoboEntity.RemoteDisplay {
 
 	/** Before the level ticks: take this tick's frames and choose the tick the field is shown at. */
 	public void tick(ClientTickEvent.Pre event) {
-		if (Minecraft.getInstance().level == null) {
+		ClientLevel current = Minecraft.getInstance().level;
+		if (current != level) {
 			clear();
+			level = current;
+		}
+		if (current == null) {
 			return;
 		}
 		clientTick++;
 		for (Arrival a; (a = incoming.poll()) != null; ) {
-			RaceMovePayloads.Frame f = a.frame();
-			clock.observe(a.nanos() / NANOS_PER_TICK, f.tick());
-			buffers.computeIfAbsent(f.entityId(), id -> new FrameBuffer()).add(new FrameBuffer.Snap(f.tick(),
-					f.x(), f.y(), f.z(), f.yRot(), f.bodyRot(), f.onGround()));
-			lastFrame.put(f.entityId(), clientTick);
+			RaceMovePayloads.Frames batch = a.batch();
+			clock.observe(a.nanos() / NANOS_PER_TICK, batch.tick());
+			for (RaceMovePayloads.Frame f : batch.frames()) {
+				buffers.computeIfAbsent(f.entityId(), id -> new FrameBuffer()).add(new FrameBuffer.Snap(batch.tick(),
+						f.x(), f.y(), f.z(), f.yRot(), f.bodyRot(), f.onGround()));
+				lastFrame.put(f.entityId(), clientTick);
+			}
 		}
 		lastFrame.entrySet().removeIf(e -> {
 			if (clientTick - e.getValue() > STALE_TICKS) {
@@ -142,10 +150,12 @@ public final class RemoteRaceFrames implements ChocoboEntity.RemoteDisplay {
 
 	public void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
 		clear();
+		level = null;
 	}
 
 	private void clear() {
 		incoming.clear();
+		clientTick = 0;
 		lastArrivalNanos = 0L;
 		lastFrameTick = Integer.MIN_VALUE / 2;
 		buffers.clear();

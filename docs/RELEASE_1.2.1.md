@@ -7,3 +7,5 @@ Minecraft 1.21.1, NeoForge 21.1.249, Java 21. Update the server and clients.
 - Named spawn eggs keep their names when dispensed. If the world rejects the spawn, the egg is kept.
 - A lead costs 2 GP at the Fair, matching Marl's unit price.
 - The guide and store descriptions now list the three promotion thresholds.
+- Race playback measures jitter once per network batch and resets when you change dimensions. Client and server packet formats stay compatible.
+- The whistle and cross-dimension following check the bird’s full width when picking a landing spot.

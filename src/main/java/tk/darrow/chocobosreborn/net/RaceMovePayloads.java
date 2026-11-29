@@ -71,8 +71,8 @@ public final class RaceMovePayloads {
 	 * island can be thousands of blocks out.
 	 */
 	public record Frames(int tick, java.util.List<Frame> frames) implements CustomPacketPayload {
-		/** Called on the network thread, once per frame, with the arrival time from {@link System#nanoTime()}. */
-		public static java.util.function.BiConsumer<Frame, Long> NET_HANDLER;
+		/** Called on the network thread, once per batch, with the arrival time from {@link System#nanoTime()}. */
+		public static java.util.function.BiConsumer<Frames, Long> NET_HANDLER;
 		public static final Type<Frames> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(ChocobosReborn.MOD_ID, "race_frames"));
 		private static final float ANGLE = 65536.0F / 360.0F;
 		public static final StreamCodec<RegistryFriendlyByteBuf, Frames> CODEC = StreamCodec.of((b, p) -> {
@@ -98,7 +98,7 @@ public final class RaceMovePayloads {
 		public static void handle(Frames p, IPayloadContext ctx) {
 			long arrived = System.nanoTime();
 			if (NET_HANDLER != null) {
-				for (Frame f : p.frames) NET_HANDLER.accept(f, arrived);
+				NET_HANDLER.accept(p, arrived);
 			}
 		}
 	}
