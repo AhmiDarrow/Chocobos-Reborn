@@ -24,6 +24,14 @@ Run `./gradlew test`, `./gradlew runVerification`, and `./gradlew build`. Verifi
 - Tags: Minecraft 1.21.1, NeoForge, Client + Server, release. Display name
   `Chocobos Reborn <version> - <subtitle>`.
 
+## 1.2.1 - On the Card
+
+Uploaded 2026-11-29: `chocobosreborn-1.2.1.jar` as file **9884503** (release, Minecraft 1.21.1, NeoForge, Client + Server). See [release notes](RELEASE_1.2.1.md).
+GitHub: https://github.com/AhmiDarrow/Chocobos-Reborn/releases/tag/v1.2.1
+CurseForge: https://www.curseforge.com/minecraft/mc-mods/chocobos-reborn/files/9884503
+SHA-256: `6ebe1ede2a9c03ee996c858a6124c86ca85190ca89fcb44ccaeb21ce82a000bc`.
+The GitHub asset digest matches the tested jar. The CurseForge API accepted the upload.
+
 ## 1.2.0 - Your Language
 Uploaded 2026-11-15: `chocobosreborn-1.2.0.jar` as file **9638552** ("Chocobos Reborn 1.2.0 - Your Language", release, 1.21.1 / NeoForge / Client+Server). Changelog is `docs/RELEASE_1.2.0.md`. Now available in Spanish, French, German, Portuguese (Brazil), Italian, Russian, Polish, Japanese, Korean and Chinese (Simplified). Follows the Minecraft language setting. GitHub: https://github.com/AhmiDarrow/Chocobos-Reborn/releases/tag/v1.2.0
 
