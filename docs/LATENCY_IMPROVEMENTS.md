@@ -1,11 +1,11 @@
 # Latency improvement tracker
 
 Scope: riding, race starts, input synchronization, movement validation, and finish ordering.
-Work started 2026-09-26. This is a development record; it does not claim internet latency can be eliminated.
+This development record starts in September 2026. See the [current release notes](RELEASE_1.2.1.md) for batch playback and dimension changes.
 
-## Final six-racer verification
+## September 2026 six-racer verification
 
-All 24 tracks passed on the final build with three human clients and three normal AI: 72 human finishes, zero corrections, zero sampled stamina/dash-lock differences, no AI stalls and no uncredited AI laps. Guests used 150 ms RTT and 300 ms RTT plus jitter/600 ms stalls. Median client FPS was at least 58; worst sampled server-tick p95 was 8.96 ms. See [QA evidence](qa/README.md) and [the complete report](qa/latency-six-racer-stress-all-tracks.json). Timing review flags are preserved; this does not claim physical network delay or every possible finish-time difference has disappeared.
+All 24 tracks then available passed in that build with three human clients and three normal AI: 72 human finishes, zero corrections, zero sampled stamina/dash-lock differences, no AI stalls and no uncredited AI laps. Guests used 150 ms RTT and 300 ms RTT plus jitter/600 ms stalls. Median client FPS was at least 58; worst sampled server-tick p95 was 8.96 ms. See [QA evidence](qa/README.md) and [the complete report](qa/latency-six-racer-stress-all-tracks.json). Timing review flags are preserved; this does not claim physical network delay or every possible finish-time difference has disappeared.
 
 ## Implemented
 
