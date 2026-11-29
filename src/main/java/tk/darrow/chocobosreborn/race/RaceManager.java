@@ -318,9 +318,9 @@ public final class RaceManager {
 		if (!session.ranked()) {
 			return;
 		}
-		// the riders' own were taken on the grid (RaceSession); a rider in another heat keeps theirs for that one
+		// Riders' stakes attach on their own grid. Keep stakes reserved for another posted or active heat.
 		for (ServerPlayer p : java.util.List.copyOf(session.level().players())) {
-			if (hasPendingBet(p) && sessionOf(p.getUUID()) == null) {
+			if (hasPendingBet(p) && sessionOf(p.getUUID()) == null && !HeatSchedule.entered(p.getUUID())) {
 				settlePendingOnto(p, session);
 			}
 		}
@@ -399,7 +399,7 @@ public final class RaceManager {
 		int amount = RaceScoring.clampStake(stake);
 		RaceSession s = sessionForBet(player.getUUID());
 		if (s != null) {
-			if (!RaceScoring.booksOpen(true, s.running())) {
+			if (!s.ranked() || !RaceScoring.booksOpen(true, s.running())) {
 				return BetReply.CLOSED;
 			}
 			if (!RaceScoring.mayPlaceBet(true, s.hasBookieBet(player.getUUID()), amount)) {
@@ -408,6 +408,9 @@ public final class RaceManager {
 			RaceScoring.BetPick legal = s.legalPick(pick, player.getUUID());
 			if (legal == RaceScoring.BetPick.FIELD && !s.hasFieldBirds()) {
 				return BetReply.NO_FIELD;   // riders and rivals only: FIELD can never win
+			}
+			if (amount > s.maxStake(legal)) {
+				return BetReply.REFUSED;
 			}
 			s.takeBookieBet(player.getUUID(), legal, amount);
 			return BetReply.PLACED;
@@ -466,7 +469,10 @@ public final class RaceManager {
 		if (!hasPendingBet(player)) {
 			return 0;
 		}
-		if (!RaceScoring.booksOpen(true, s.running()) || s.hasBookieBet(player.getUUID())) {
+		if (!s.ranked() || !RaceScoring.booksOpen(true, s.running())) {
+			return 0;
+		}
+		if (s.hasBookieBet(player.getUUID())) {
 			refundPendingBet(player);
 			return 0;
 		}
@@ -476,6 +482,11 @@ public final class RaceManager {
 			return 0;
 		}
 		RaceScoring.BetPick legal = s.legalPick(pending, player.getUUID());
+		if (pending == RaceScoring.BetPick.SELF && legal != pending) {
+			DuelDesk.giveGp(player, n);
+			player.displayClientMessage(Component.translatable("chocobosreborn.bet.not_entered", n), false);
+			return 0;
+		}
 		if (legal == RaceScoring.BetPick.SELF && pending != RaceScoring.BetPick.SELF) {
 			// the bettor is riding in this heat: a pick that pays when they lose goes back
 			DuelDesk.giveGp(player, n);

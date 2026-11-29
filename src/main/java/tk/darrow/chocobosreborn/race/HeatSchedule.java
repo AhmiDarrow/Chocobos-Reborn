@@ -127,6 +127,7 @@ public final class HeatSchedule {
 			if (heat.entrants.remove(player.getUUID()) == null) {
 				continue;
 			}
+			RaceManager.refundPendingBet(player);
 			player.displayClientMessage(Component.translatable("chocobosreborn.heat.left",
 					Component.translatable("chocobosreborn.track." + heat.track.id())), false);
 			if (heat.entrants.isEmpty()) {

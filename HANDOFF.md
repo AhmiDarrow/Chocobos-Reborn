@@ -1,9 +1,12 @@
-# Current release: 1.1.0 - Full Grid (1.1.1 "Fair Odds" staged 2026-09-28: rider-vs-rider contact outside heats,
-Rook's stake cap = purse / odds, duel stake capped at the purse, heats with any finisher settle; not yet published)
+# Current release line
 
-Forty-eight courses (twelve a class): sprints one long lap, grands prix short 3-5 lap circuits about 1.3x a sprint. Racers bump (kart style). Win points and purses scale with the heat (sprint 4, promote 36; old points convert once, SAVE_FORMAT 3). AI rebuilt: honest rival pace, gap picking, detour and ridge fixes. Courses: no solids in the lanes, climbers climb only ridges in a race, race step 1.1, flared detour exits, rider/server landing agreement (COURSE_VERSION 15). Flame and Purple birds do not race. Verified by the hub harness (3 real clients, dedicated server on the hub PC): 24 grands prix, 0 stuck, analyzer clean. See [release notes](docs/RELEASE_1.1.0.md). Server and every rider need this jar. Publication records are in docs/curseforge.md.
+See [release notes](docs/RELEASE_1.2.1.md) and [publication records](docs/curseforge.md).
+Whiskerwind uses village layout version 14 and course layout version 17. For current
+behavior and build commands, see the [spec](docs/SPEC.md) and [README](README.md).
 
-# Chocobos Reborn — session handoff (internal)
+## Historical session notes
+
+### Chocobos Reborn — session handoff (internal)
 
 Date: 2026-09-16 (evening). Repo: the checkout root (Windows dev box)
 (no git; this file is the state). Mod id `chocobosreborn`, package

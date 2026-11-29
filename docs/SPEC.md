@@ -145,7 +145,7 @@ blocks. Sneak with an empty hand opens equipment. Flight: `getFlyingSpeed` + `tr
 
 Own dimension `chocobosreborn:square`: a void world. `SquareBuilder`, `VillagePlan` and
 `VillageDistrict` lay the village on an organic sky island of radius 69 centred at (0,-72)
-(`PADDOCK_VERSION` 13 rebuilds; every position is in `VillageLayout`): plaza and arrival
+(`PADDOCK_VERSION` 14 rebuilds; every position is in `VillageLayout`): plaza and arrival
 medallion, chocobo fountain with a little gold saucer at the statue's feet, market stalls,
 eight cottages, the inn and bell tower, stable yard, windmill, race hall, the race arch
 with the overlook over the void, the winners' board, the ranch, the nest barn and chicobo
@@ -264,11 +264,15 @@ rival who sits out goes back) a named pair: Risika and Ahmi in C, Teiyo (Black) 
 Jolo (Blue in B, White in A, Gold in S) from B, paced off the best rider's own bird, land
 speed included, by `RaceScoring.rivalPaceAbs`; field birds run their class's land speed and
 keep a quarter of their colour's edge, `RaceScoring.fieldLandSpeed`; the ladder is simulated
-in `RaceSimTest`); 36 points promote (nine sprint wins; a grand prix by its length), never demote; prizes GP + greens / nuts for a finished
-course. Bets at Rook before the heat (pending in player data) or during the hold; Rook never pays more than
+in `RaceSimTest`); promotion takes 36 points in C, 54 in B, and 72 in A, with no demotion; prizes GP + greens / nuts for a finished
+course. Rook takes bets only for ranked heats. A rider’s waiting stake follows their entry; a spectator’s
+waiting stake attaches to the next ranked grid while they are in Whiskerwind. Pending stakes are
+stored in player data and can be cancelled by sneak-clicking Rook. Active stakes are recorded in
+Square data for crash refunds. Rook never pays more than
 the purse (`RaceScoring.maxStake` = purse / odds, at most 16; a pending stake over the heat's cap is handed back
 when it attaches), a lost bet pays nothing, and only a heat nobody at all finished scratches
-(`scratchRefundsLeftoverBets`). No racing in armour.
+(`scratchRefundsLeftoverBets`). On graceful server stop, a still-running rider’s own stake is
+refunded. No racing in armour.
 
 Duels: Sable (`TownRole.DUEL`, `DuelDesk`): a rider posts a challenge (course of their
 class + 0..32 GP stake capped at the course purse, taken up front); the next rider on a saddled bird accepts;

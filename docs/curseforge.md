@@ -7,7 +7,8 @@ Project: https://www.curseforge.com/minecraft/mc-mods/chocobos-reborn
 
 ## Before release
 
-`./gradlew test`, then `./gradlew runVerification` on a **fresh** `build/verification/world` (delete the old one first). The GameTest world is reused between runs, so the mock player's bird ledger fills with stale "alive" birds; they eat the whistle's cap of eight and `whistleCallsOnlyTheFollowingBird` fails although nothing is wrong. Then `./gradlew build`.
+Run `./gradlew test`, `./gradlew runVerification`, and `./gradlew build`. Verification resets
+`build/verification/world` automatically so saved birds and courses cannot affect another run.
 
 ## What to upload
 

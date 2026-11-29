@@ -32,7 +32,7 @@ Pepio, Luchile, Saraha, Lasan, Pram, Porov, Carob, Zeio. Feed a nut to each of t
 
 **Bloodlines.** Every bird is born with stats of its own, and about a tenth of the training its parents were fed carries into the chicobo. A perfect bird is a long line: breed the blood down the middle and feed each chicobo full, and the line climbs clutch after clutch. The Almanac shows what a bird was born with and what you fed it. One chicobo in eight sparks a stat toward its stronger parent, and only a line that is already strong can reach the legendary top of a stat. Each nut adds a small gift to the chicobo, the rarer the nut the bigger.
 
-As in FF7, colour breeding needs racers: both parents must have ranked first-place finishes in Whiskerwind, won in the step's own class, before a Carob or Zeio can change the line: 5 Class C wins each for Green or Blue, 8 Class B wins each for Black, 10 Class A wins each for Gold. More wins in that class make the roll surer until it is certain (16, 24 and 32 between the pair). The End and Nether birds breed true; no nut turns them into a farm-line colour. No nut is found in the wild: Bilo the Nutkeeper in Whiskerwind sells all eight, and races from Class B up pay out Carob, with a rare Zeio at Class S.
+As in FF7, colour breeding needs racers: both parents must have ranked first-place finishes in Whiskerwind, won in the step's own class, before a Carob or Zeio can change the line: 5 Class C wins each for Green or Blue, 8 Class B wins each for Black, 10 Class A wins each for Gold. More wins in that class make the roll surer until it is certain (16, 24 and 32 between the pair). The End and Nether birds breed true; no nut turns them into a farm-line colour. Bilo the Nutkeeper in Whiskerwind sells all eight nuts. Ranked wins have a 15% Carob chance in Class B and a 40% chance in Class A. In Class S, first and second place earn Carob, and first place has a rare Zeio chance.
 
 ## Riding and fighting
 
@@ -64,12 +64,12 @@ The town: a plaza round the arrival medallion, the chocobo fountain, awninged ma
 
 **Race with friends on equal terms.** The host gets no edge: each rider's ping is credited at the finish, photo finishes are timed inside the tick, boost pads fire on the pad for every rider, and the countdown holds every bird still, so racing a friend across the internet is fair and smooth. Distant birds draw lighter, so a full field runs well on slower machines.
 
-- **Rook the Bookie** takes one bet per heat and never pays more than the purse.
+- **Rook the Bookie** takes one bet per ranked heat and never pays more than the purse.
 - **Sable the Duel Master** runs one-on-one races outside the ladder: just the two of you on the track, for the pot you both put up.
 - **Pell the Broker** swaps birds between players or hands over a gift.
 - Stalls, all priced in **GP**: Sage Wynn (greens), Bilo the Nutkeeper (nuts), Tack (saddles, lures), the Fair (the Almanac, pocketwatches, fireworks, leads) and **Marl's GP Exchange**.
 
-Classes run C → B → A → S. A ranked win scores by distance: a sprint is 4 points, a grand prix more the longer its heat, and the purse grows the same way. 36 points promote (nine sprint wins, or fewer grands prix). A bird never drops a class.
+Classes run C → B → A → S. A ranked win scores by distance: a sprint is 4 points, a grand prix more the longer its heat, and the purse grows the same way. Promotion takes 36 points in Class C, 54 in Class B, and 72 in Class A. A bird never drops a class.
 
 ## Chocobo Farm
 
@@ -105,4 +105,4 @@ Chocobos Reborn works standalone. In [Ninjacat Skies](https://www.curseforge.com
 
 Chocobo is Square Enix intellectual property. This is a fan work and does not claim that IP. Nothing from Square Enix is shipped: birds, calls, item art and music are original. Code is MIT. Art and music are CC-BY-SA 4.0.
 
-Version 1.2.0. Created by Ahmi Darrow.
+Version 1.2.1. Created by Ahmi Darrow.

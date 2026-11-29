@@ -32,7 +32,7 @@ public final class RaceShops {
 				new Line("fair", 4, "chocobosreborn:chocobo_almanac", 1),
 				new Line("fair", 16, "chocobosreborn:chocobo_pocketwatch", 1),
 				new Line("fair", 4, "minecraft:firework_rocket", 4),
-				new Line("fair", 4, "minecraft:lead", 1),
+				new Line("fair", 2, "minecraft:lead", 1),
 				new Line("stablehand", 2, "chocobosreborn:gysahl_green", 6),
 				new Line("stablehand", 2, "chocobosreborn:gysahl_green_seeds", 3),
 				// Marl's GP Exchange. A C sprint is 6 GP, an S sprint is 48.

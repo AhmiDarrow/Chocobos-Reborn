@@ -215,17 +215,6 @@ public class RaceSession {
 		return RaceScoring.maxStake(RaceScoring.purse(track), odds(pick));
 	}
 
-	/** A waiting stake placed before the heat was known: anything over this heat's cap goes back. */
-	private int capStake(ServerPlayer p, RaceScoring.BetPick pick, int n) {
-		int cap = maxStake(pick);
-		if (n > cap) {
-			DuelDesk.giveGp(p, n - cap);
-			p.displayClientMessage(Component.translatable("chocobosreborn.bet.capped", n - cap, cap), false);
-			return cap;
-		}
-		return n;
-	}
-
 	void takeBookieBet(UUID player, RaceScoring.BetPick pick, int amount) {
 		RaceScoring.BetPick legal = legalLivePick(pick, player);
 		bets.add(new BookieBet(player, legal, amount));
@@ -317,30 +306,7 @@ public class RaceSession {
 		}
 		if (ranked) {
 			for (ServerPlayer p : players) {
-				RaceScoring.BetPick pending = RaceManager.takePendingBet(p);
-				if (pending == null) {
-					continue;
-				}
-				int n = RaceManager.takePendingStake(p);
-				if (pending != RaceScoring.BetPick.SELF) {
-					// a racer may only back themselves: a pick that pays when they lose goes back
-					if (n > 0) {
-						DuelDesk.giveGp(p, n);
-						p.displayClientMessage(Component.translatable("chocobosreborn.bet.self_only", n), false);
-					}
-					continue;
-				}
-				RaceScoring.BetPick legal = legalLivePick(pending, p.getUUID());
-				n = capStake(p, legal, n);
-				if (n > 0) {
-					bets.add(new BookieBet(p.getUUID(), legal, n));
-					hold(p.getUUID(), n);
-				}
-				if (this.bet == null) {
-					this.bet = legal;
-					this.stake = n;
-					this.bettor = p.getUUID();
-				}
+				RaceManager.settlePendingOnto(p, this);
 			}
 		}
 		for (ServerPlayer p : players) {

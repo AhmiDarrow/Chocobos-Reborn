@@ -57,9 +57,12 @@ public class ChocoboSpawnEggItem extends DeferredSpawnEggItem {
 				if (level.getFluidState(pos).is(FluidTags.LAVA) && !egg.color().lavaWalk() && !egg.color().fireImmune()) {
 					return stack;
 				}
-				if (egg.spawnColored(level, pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, dir.toYRot(), false, true) == null) {
+				ChocoboEntity bird = egg.spawnColored(level, pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D,
+						dir.toYRot(), false, true);
+				if (bird == null) {
 					return stack;
 				}
+				named(bird, stack);
 				stack.shrink(1);
 				return stack;
 			}
@@ -167,8 +170,7 @@ public class ChocoboSpawnEggItem extends DeferredSpawnEggItem {
 			return null;
 		}
 		bird.finalizeSpawn(level, level.getCurrentDifficultyAt(bird.blockPosition()), MobSpawnType.SPAWN_EGG, null);
-		level.addFreshEntity(bird);
-		return bird;
+		return level.addFreshEntity(bird) ? bird : null;
 	}
 
 	/** An egg renamed on an anvil names its bird, as vanilla eggs do. */

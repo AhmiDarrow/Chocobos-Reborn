@@ -312,7 +312,6 @@ public class KinStewardEntity extends PathfinderMob implements Merchant {
 				// "sneak-click Esther to scratch": sneaking in the saddle dismounts first, so the
 				// scratch lands here on foot; it must not also send the rider home
 				tk.darrow.chocobosreborn.race.HeatSchedule.drop(player);
-				tk.darrow.chocobosreborn.race.RaceManager.refundPendingBet(player);
 			} else if (player.isSecondaryUseActive()) {
 				RaceManager.leaveSquare(player);
 			} else {
@@ -339,7 +338,6 @@ public class KinStewardEntity extends PathfinderMob implements Merchant {
 		}
 		if (player.isSecondaryUseActive() && tk.darrow.chocobosreborn.race.HeatSchedule.entered(player.getUUID())) {
 			tk.darrow.chocobosreborn.race.HeatSchedule.drop(player);
-			tk.darrow.chocobosreborn.race.RaceManager.refundPendingBet(player);
 			return InteractionResult.CONSUME;
 		}
 		// a heat of this class already on the timetable: join it; otherwise pick its course
@@ -397,7 +395,7 @@ public class KinStewardEntity extends PathfinderMob implements Merchant {
 			return InteractionResult.CONSUME;
 		}
 		RaceSession s = RaceManager.sessionForBet(player.getUUID());
-		if (s != null && !RaceScoring.booksOpen(true, s.running())) {
+		if (s != null && (!s.ranked() || !RaceScoring.booksOpen(true, s.running()))) {
 			player.displayClientMessage(Component.translatable("chocobosreborn.bet.closed"), true);
 			return InteractionResult.CONSUME;
 		}
@@ -435,7 +433,7 @@ public class KinStewardEntity extends PathfinderMob implements Merchant {
 			int odds = s != null ? s.odds(pick)
 					: RaceScoring.odds(pick, classId, RaceScoring.expectedFieldBirds(1, teioh));
 			int cap = s != null ? s.maxStake(pick) : RaceScoring.maxStake(RaceScoring.basePurse(classId), odds);
-			player.displayClientMessage(Component.translatable("chocobosreborn.bet.pick",
+			player.displayClientMessage(Component.translatable(s == null ? "chocobosreborn.bet.estimate" : "chocobosreborn.bet.pick",
 					Component.translatable(RaceScoring.betLangKey(pick, heatClass)),
 					odds, cap), true);
 			return InteractionResult.CONSUME;

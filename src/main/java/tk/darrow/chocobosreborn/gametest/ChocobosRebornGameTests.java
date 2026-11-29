@@ -1438,9 +1438,21 @@ public class ChocobosRebornGameTests {
 			// a spectator's waiting bet ("rides on the next one Esther starts") joins the heat when it goes on the grid
 			ServerPlayer fan = helper.makeMockServerPlayerInLevel();
 			RaceManager.BetReply waiting = RaceManager.placeBet(fan, RaceScoring.BetPick.FIELD, 2);
+			ServerPlayer queued = helper.makeMockServerPlayerInLevel();
+			ChocoboEntity queuedBird = ModEntities.CHOCOBO.get().create(square);
+			helper.assertTrue(queuedBird != null, "queued bird created");
+			queuedBird.setOwnerUUID(queued.getUUID());
+			tk.darrow.chocobosreborn.race.HeatSchedule.schedule(queued, queuedBird, RaceTrack.C_MEADOW);
+			helper.assertTrue(RaceManager.placeBet(queued, RaceScoring.BetPick.SELF, 2) == RaceManager.BetReply.PLACED,
+					"queued rider can back themselves");
 			helper.assertTrue(RaceManager.startRace(sp, 0, true), "heat starts");
+			helper.assertTrue(RaceManager.hasPendingBet(queued), "an unrelated grid leaves the queued rider's stake alone");
+			tk.darrow.chocobosreborn.race.HeatSchedule.drop(queued);
+			helper.assertTrue(!RaceManager.hasPendingBet(queued), "scratching the entry refunds the stake");
 			RaceSession s = RaceManager.sessionOf(sp.getUUID());
 			helper.assertTrue(s != null && s.state() == RaceSession.State.HOLD, "hold");
+			helper.assertTrue(RaceManager.placeBet(sp, RaceScoring.BetPick.SELF, 16) == RaceManager.BetReply.REFUSED,
+					"the server refuses a stake above the purse-derived cap");
 			if (waiting == RaceManager.BetReply.PLACED) {   // WAIT when another test's heat was live at that moment
 				helper.assertTrue(!RaceManager.hasPendingBet(fan), "the spectator's waiting bet rides this heat");
 			}
